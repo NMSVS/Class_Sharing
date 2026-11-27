@@ -1,0 +1,22 @@
+
+:root {
+  --primary: #4F46E5;
+  --secondary: #7C3AED;
+  --accent: #A78BFA;
+
+  --bg: #F5F7FF;
+  --surface: #FFFFFF;
+  --lavender: #E0E7FF;
+
+  --text: #172554;
+  --muted: #64748B;
+  --border: #E2E8F0;
+
+  --shadow: 0 8px 24px rgba(79, 70, 229, 0.08);
+
+  --brand-gradient: linear-gradient(
+    135deg,
+    #4F46E5,
+    #7C3AED
+  );
+}
