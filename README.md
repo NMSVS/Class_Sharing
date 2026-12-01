@@ -1,6 +1,14 @@
 
 <!-- AURORA BLUE + VIOLET GITHUB PROFILE -->
 
+
+<p align="center">
+  <img
+    src="./src/assets/logo.png"
+    width="100%"
+    alt="ClassSharing - Learn Better. Share Smarter."
+  />
+</p>
 <p align="center">
   <img src="./logo.png" width="100%" alt="ClassSharing Banner">
 </p>
