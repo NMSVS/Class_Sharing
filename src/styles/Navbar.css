@@ -1,97 +1,92 @@
 
+/* NAVBAR */
+
 .navbar {
   width: 100%;
-  height: 76px;
-  padding: 0 7%;
+  min-height: 76px;
+  padding: 0 8%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.95);
-  border-bottom: 1px solid var(--border);
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
   position: sticky;
   top: 0;
   z-index: 1000;
-  backdrop-filter: blur(15px);
 }
 
-/* Brand */
+/* BRAND */
+
 .nav-brand {
   display: flex;
   align-items: center;
   gap: 11px;
+  text-decoration: none;
+  color: #172554;
+  font-size: 22px;
+  font-weight: 800;
 }
 
 .brand-icon {
-  width: 43px;
-  height: 43px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 13px;
   color: white;
-  background: var(--brand-gradient);
-  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.22);
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  border-radius: 12px;
 }
 
-.nav-brand span {
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.7px;
-  background: var(--brand-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
+/* NAVIGATION LINKS */
 
-/* Desktop Navigation */
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: 32px;
 }
 
 .nav-links a {
-  color: var(--text);
+  text-decoration: none;
+  color: #475569;
   font-size: 14px;
   font-weight: 600;
-  transition: color 0.25s ease;
+  transition: color 0.3s ease;
 }
 
 .nav-links a:hover {
-  color: var(--primary);
+  color: #6d28d9;
 }
 
 .nav-links .signup-btn {
-  padding: 12px 23px;
+  padding: 12px 21px;
   color: white;
-  background: var(--brand-gradient);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
   border-radius: 10px;
-  box-shadow: 0 5px 14px rgba(79, 70, 229, 0.18);
+  box-shadow: 0 5px 15px rgba(79, 70, 229, 0.18);
 }
 
 .nav-links .signup-btn:hover {
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
 }
 
-/* Mobile Menu Button */
+/* MOBILE MENU BUTTON */
+
 .menu-toggle {
   display: none;
-  background: transparent;
   border: none;
-  color: var(--text);
+  background: transparent;
+  color: #172554;
+  cursor: pointer;
 }
 
-/* Responsive */
+/* RESPONSIVE DESIGN */
+
 @media (max-width: 768px) {
   .navbar {
-    height: 68px;
-    padding: 0 5%;
-  }
-
-  .nav-brand span {
-    font-size: 19px;
+    padding: 0 6%;
   }
 
   .menu-toggle {
@@ -101,15 +96,15 @@
   .nav-links {
     display: none;
     position: absolute;
-    top: 68px;
+    top: 76px;
     left: 0;
     width: 100%;
-    padding: 22px 6%;
+    padding: 25px 6%;
     background: white;
     flex-direction: column;
     align-items: stretch;
     gap: 22px;
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid #e2e8f0;
     box-shadow: 0 12px 20px rgba(15, 23, 42, 0.08);
   }
 
@@ -118,11 +113,17 @@
   }
 
   .nav-links a {
-    padding: 5px 0;
+    padding: 8px 0;
   }
 
   .nav-links .signup-btn {
     text-align: center;
-    padding: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a,
+  .nav-links .signup-btn {
+    transition: none;
   }
 }

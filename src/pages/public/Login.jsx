@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Mail,
@@ -10,22 +10,55 @@ import {
 } from "lucide-react";
 
 import Navbar from "../../components/Navbar";
+import { loginUser, googleLogin } from "../../firebase/auth";
 import "../../styles/Login.css";
 
 function Login() {
-  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  // Email and password login
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    if (!email.trim() || !password) {
-      alert("Please enter your email and password.");
-      return;
-    }
+    try {
+      setLoading(true);
 
-    alert("Firebase authentication will be connected next.");
+      await loginUser(email, password);
+
+      alert("Login successful!");
+      await navigate("/explore");
+
+    } catch (error) {
+      console.error("Login error:", error);
+      alert(error.message);
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Google login
+  const handleGoogleLogin = async () => {
+    try {
+      setLoading(true);
+
+      await googleLogin();
+
+      alert("Google login successful!");
+      await navigate("/explore");
+
+    } catch (error) {
+      console.error("Google login error:", error);
+      alert(error.message);
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,39 +75,31 @@ function Login() {
           <h1>Welcome Back!</h1>
 
           <p className="login-subtitle">
-            Continue your learning journey with ClassSharing.
+            Login to continue your learning journey.
           </p>
 
           <form onSubmit={handleLogin}>
 
-            <label htmlFor="login-email">
-              Email Address
-            </label>
-
+            {/* Email */}
             <div className="login-input">
               <Mail size={19} />
 
               <input
-                id="login-email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Email Address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
 
-            <label htmlFor="login-password">
-              Password
-            </label>
-
+            {/* Password */}
             <div className="login-input">
               <Lock size={19} />
 
               <input
-                id="login-password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
+                placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -82,11 +107,8 @@ function Login() {
 
               <button
                 type="button"
-                className="password-toggle"
+                className="login-password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={
-                  showPassword ? "Hide password" : "Show password"
-                }
               >
                 {showPassword ? (
                   <EyeOff size={19} />
@@ -96,35 +118,45 @@ function Login() {
               </button>
             </div>
 
-            <div className="login-options">
-              <label className="remember-option">
-                <input type="checkbox" />{" "}
-                Remember me
-              </label>
-
-              <Link to="/forgot-password">
-                Forgot password?
-              </Link>
-            </div>
-
-            <button type="submit" className="login-submit">
-              Login to Account
+            {/* Login Button */}
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? "Please wait..." : "Login"}
             </button>
 
           </form>
 
+          {/* OR Divider */}
           <div className="login-divider">
             <span>OR</span>
           </div>
 
-          <p className="signup-text">
+          {/* Google Login */}
+          <button
+            type="button"
+            className="login-google-btn"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+          >
+            <img
+              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+              alt="Google"
+            />
+            {" "}Continue with Google
+          </button>
+
+          {/* Signup Link */}
+          <p className="login-signup-text">
             Don't have an account?{" "}
             <Link to="/signup">Create Account</Link>
           </p>
 
-          <p className="login-footer">
+          <div className="login-footer">
             Learn Better. Share Smarter.
-          </p>
+          </div>
 
         </section>
       </main>
