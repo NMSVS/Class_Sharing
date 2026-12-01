@@ -2,9 +2,7 @@
 <!-- AURORA BLUE + VIOLET GITHUB PROFILE -->
 
 <p align="center">
-  <img src="logo.png"
-       width="100%"
-      alt="ClassSharing logo featuring the text Learn Better. Share Smarter., shown at the top of a GitHub profile." />
+  <img src="./logo.png" width="100%" alt="ClassSharing Banner">
 </p>
 
 <h1 align="center">
