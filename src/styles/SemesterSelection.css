@@ -1,0 +1,289 @@
+
+.semester-page {
+  min-height: 100vh;
+  background: #f5f7ff;
+  color: #172554;
+}
+
+/* Navbar */
+.semester-navbar {
+  height: 76px;
+  padding: 0 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.semester-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #172554;
+}
+
+.semester-brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  border-radius: 12px;
+}
+
+/* Profile */
+.semester-profile {
+  position: relative;
+}
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 30px;
+  background: white;
+  color: #172554;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  border-radius: 50%;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 230px;
+  padding: 12px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+
+.profile-info strong {
+  font-size: 14px;
+}
+
+.profile-info small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.profile-dropdown button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px;
+  border: none;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-dropdown button:hover {
+  background: #f1f5f9;
+}
+
+/* Main */
+.semester-content {
+  max-width: 1150px;
+  margin: auto;
+  padding: 65px 25px 35px;
+}
+
+.semester-heading {
+  margin-bottom: 42px;
+  text-align: center;
+}
+
+.semester-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 30px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.semester-heading h1 {
+  margin: 20px 0 12px;
+  color: #172554;
+  font-size: 36px;
+}
+
+.semester-heading p {
+  max-width: 600px;
+  margin: auto;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* Semester Grid */
+.semester-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.semester-card {
+  position: relative;
+  min-height: 190px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  border-radius: 17px;
+  background: white;
+  color: #172554;
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+
+.semester-card:hover {
+  transform: translateY(-5px);
+  border-color: #8b5cf6;
+  box-shadow: 0 12px 28px rgba(79, 70, 229, 0.10);
+}
+
+.semester-card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #6d28d9;
+  background: #ede9fe;
+  border-radius: 13px;
+}
+
+.semester-card-info {
+  margin-top: 18px;
+}
+
+.semester-card-info span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.semester-card-info h2 {
+  margin: 5px 0;
+  font-size: 25px;
+}
+
+.semester-card-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.semester-card-arrow {
+  position: absolute;
+  right: 22px;
+  bottom: 25px;
+  color: #7c3aed;
+  font-size: 24px;
+}
+
+/* Current Semester */
+.semester-card.current-semester {
+  border: 2px solid #7c3aed;
+  background: linear-gradient(145deg, #f5f3ff, #ffffff);
+}
+
+.current-badge {
+  position: absolute;
+  top: -11px;
+  right: 13px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #7c3aed;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Footer */
+.semester-footer {
+  margin-top: 55px;
+  color: #94a3b8;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .semester-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .semester-navbar {
+    padding: 0 16px;
+  }
+
+  .semester-brand {
+    font-size: 18px;
+  }
+
+  .profile-trigger span {
+    display: none;
+  }
+
+  .semester-content {
+    padding: 45px 18px 25px;
+  }
+
+  .semester-heading h1 {
+    font-size: 28px;
+  }
+
+  .semester-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .semester-card,
+  .semester-card:hover {
+    transform: none;
+    transition: none;
+  }
+}
+

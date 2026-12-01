@@ -1,22 +1,54 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+// Authentication
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+// Public Pages
 import Home from "./pages/public/Home";
-import ExploreNotes from "./pages/public/ExploreNotes";
 import Login from "./pages/public/Login";
 import Signup from "./pages/public/Signup";
 
+// Student Pages
+import StudentDashboard from "./pages/student/StudentDashboard";
+import SemesterSelection from "./pages/student/SemesterSelection";
+import SubjectList from "./pages/student/SubjectList";
+import SubjectModules from "./pages/student/SubjectModules";
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <AuthProvider>
+        <Routes>
 
-        <Route path="/explore" element={<ExploreNotes />} />
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
 
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-      </Routes>
+          {/* Protected Student Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/dashboard"
+              element={<StudentDashboard />}
+            />
+
+            <Route
+              path="/explore"
+              element={<SemesterSelection />}
+            />
+          </Route>
+
+          {/* Unknown Routes */}
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+          <Route path="/subjects/:semesterId" element={<SubjectList />} />
+          <Route path="/subject/:subjectId" element={<SubjectModules />} />
+
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
