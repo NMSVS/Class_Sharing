@@ -22,7 +22,9 @@ function SubjectModules() {
     (item) => item.id === subjectId
   );
 
-  const modules = subjectSyllabus[subjectId] || [];
+ 
+const modules = subjectSyllabus[subjectId]?.modules || [];
+
 
   if (!subject) {
     return (
