@@ -8,10 +8,13 @@ import {
   ChevronRight,
   GraduationCap,
   NotebookPen,
+  Download,
 } from "lucide-react";
 
 import subjects from "../../data/subjects";
 import subjectSyllabus from "../../data/subjectSyllabus";
+import topicContent from "../../data/topicContent";
+
 import "../../styles/TopicLearningPage.css";
 
 function TopicLearningPage() {
@@ -25,38 +28,37 @@ function TopicLearningPage() {
   const modules =
     subjectSyllabus[subjectId]?.modules || [];
 
-  const selectedModuleIndex = Number(moduleIndex);
-  const selectedTopicIndex = Number(topicIndex);
+  const mIndex = Number(moduleIndex);
+  const tIndex = Number(topicIndex);
 
-  const selectedModule = modules[selectedModuleIndex];
+  const selectedModule = modules[mIndex];
+  const selectedTopic = selectedModule?.topics?.[tIndex];
 
-  const selectedTopic =
-    selectedModule?.topics?.[selectedTopicIndex];
+  const content =
+    topicContent[subjectId]?.[mIndex]?.[tIndex];
 
-  // Create a list of all topics in this subject
-  const allTopics = modules.flatMap((module, mIndex) =>
-    (module.topics || []).map((topic, tIndex) => ({
+  const allTopics = modules.flatMap((module, mi) =>
+    (module.topics || []).map((topic, ti) => ({
       topic,
-      moduleIndex: mIndex,
-      topicIndex: tIndex,
-      moduleTitle: module.title,
+      moduleIndex: mi,
+      topicIndex: ti,
     }))
   );
 
-  const currentTopicPosition = allTopics.findIndex(
+  const currentPosition = allTopics.findIndex(
     (item) =>
-      item.moduleIndex === selectedModuleIndex &&
-      item.topicIndex === selectedTopicIndex
+      item.moduleIndex === mIndex &&
+      item.topicIndex === tIndex
   );
 
   const previousTopic =
-    currentTopicPosition > 0
-      ? allTopics[currentTopicPosition - 1]
+    currentPosition > 0
+      ? allTopics[currentPosition - 1]
       : null;
 
   const nextTopic =
-    currentTopicPosition < allTopics.length - 1
-      ? allTopics[currentTopicPosition + 1]
+    currentPosition < allTopics.length - 1
+      ? allTopics[currentPosition + 1]
       : null;
 
   const openTopic = (item) => {
@@ -69,8 +71,8 @@ function TopicLearningPage() {
     return (
       <div className="topic-page">
         <h2>Topic not found</h2>
-        <button onClick={() => navigate(`/subject/${subjectId}`)}>
-          Back to Modules
+        <button onClick={() => navigate("/explore")}>
+          Back to Explore
         </button>
       </div>
     );
@@ -79,9 +81,7 @@ function TopicLearningPage() {
   return (
     <div className="topic-page">
 
-      {/* Navbar */}
       <header className="topic-navbar">
-
         <div className="topic-brand">
           <BookOpen size={25} />
           <span>ClassSharing</span>
@@ -94,88 +94,121 @@ function TopicLearningPage() {
           <ArrowLeft size={18} />
           Back to Modules
         </button>
-
       </header>
 
       <main className="topic-content">
 
-        {/* Breadcrumb */}
         <div className="topic-breadcrumb">
-          <span>{subject.name}</span>
-          <ChevronRight size={15} />
-          <span>Module {selectedModuleIndex + 1}</span>
-          <ChevronRight size={15} />
-          <span>Topic {selectedTopicIndex + 1}</span>
+          {subject.name} / Module {mIndex + 1} / Topic {tIndex + 1}
         </div>
 
-        {/* Topic Heading */}
         <section className="topic-heading">
-
           <div className="topic-icon">
             <GraduationCap size={30} />
           </div>
 
           <span className="topic-label">
-            MODULE {selectedModuleIndex + 1}
+            MODULE {mIndex + 1}
           </span>
 
           <h1>{selectedTopic}</h1>
 
           <p>{selectedModule.title}</p>
-
         </section>
 
-        {/* Topic Overview */}
+        {/* Explanation */}
         <section className="topic-section">
-
           <div className="topic-section-heading">
             <BookOpen size={22} />
-            <h2>Topic Overview</h2>
+            <h2>Topic Explanation</h2>
           </div>
 
-          <p>
-            This section is reserved for the explanation
-            of this topic. Topic-specific learning content
-            can be added here.
-          </p>
+          {content?.explanation ? (
+            <div className="topic-description">
+              {content.explanation}
+            </div>
+          ) : (
+            <p>
+              Explanation for this topic is being prepared.
+            </p>
+          )}
+        </section>
 
+        {/* Important Points */}
+        <section className="topic-section">
+          <div className="topic-section-heading">
+            <GraduationCap size={22} />
+            <h2>Important Points</h2>
+          </div>
+
+          {content?.importantPoints?.length > 0 ? (
+            <ul className="topic-points">
+              {content.importantPoints.map((point, index) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Important revision points will be added here.</p>
+          )}
+        </section>
+
+        {/* Examples */}
+        <section className="topic-section">
+          <div className="topic-section-heading">
+            <NotebookPen size={22} />
+            <h2>Examples and Practice</h2>
+          </div>
+
+          {content?.examples?.length > 0 ? (
+            content.examples.map((example) => (
+              <div className="topic-example" key={example}>
+                {example}
+              </div>
+            ))
+          ) : (
+            <p>Examples and practice questions will be added here.</p>
+          )}
         </section>
 
         {/* Study Notes */}
         <section className="topic-section">
-
           <div className="topic-section-heading">
-            <NotebookPen size={22} />
+            <FileText size={22} />
             <h2>Study Notes</h2>
           </div>
 
-          <div className="topic-empty">
-            <FileText size={32} />
+          {content?.notes?.length > 0 ? (
+            <div className="topic-notes">
+              {content.notes.map((note) => (
+                <div className="topic-note-item" key={`${note.url}-${note.title}`}>
+                  <FileText size={20} />
+                  <span>{note.title}</span>
 
-            <h3>Study materials coming soon</h3>
-
-            <p>
-              Handwritten notes, PDF files and other
-              study materials for this topic will appear here.
-            </p>
-          </div>
-
+                  <a href={note.url} download>
+                    <Download size={18} />
+                    Download
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p>PDF notes and study materials will be added here.</p>
+          )}
         </section>
 
-        {/* Navigation */}
+        {/* Previous and Next */}
         <div className="topic-navigation">
-
           <button
             className="topic-nav-button"
             disabled={!previousTopic}
             onClick={() => openTopic(previousTopic)}
           >
             <ChevronLeft size={18} />
-            Previous Topic
+            Previous
           </button>
 
           <span>
-            Topic {currentTopicPosition + 1} of {allTopics.length}
+            {currentPosition + 1} / {allTopics.length}
           </span>
 
           <button
@@ -183,10 +216,9 @@ function TopicLearningPage() {
             disabled={!nextTopic}
             onClick={() => openTopic(nextTopic)}
           >
-            Next Topic
+            Next
             <ChevronRight size={18} />
           </button>
-
         </div>
 
       </main>
