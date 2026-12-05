@@ -15,6 +15,8 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import SemesterSelection from "./pages/student/SemesterSelection";
 import SubjectList from "./pages/student/SubjectList";
 import SubjectModules from "./pages/student/SubjectModules";
+import TopicLearningPage from "./pages/student/TopicLearningPage";
+
 function App() {
   return (
     <BrowserRouter>
@@ -28,6 +30,7 @@ function App() {
 
           {/* Protected Student Routes */}
           <Route element={<ProtectedRoute />}>
+
             <Route
               path="/dashboard"
               element={<StudentDashboard />}
@@ -37,6 +40,23 @@ function App() {
               path="/explore"
               element={<SemesterSelection />}
             />
+
+            <Route
+              path="/subjects/:semesterId"
+              element={<SubjectList />}
+            />
+
+            <Route
+              path="/subject/:subjectId"
+              element={<SubjectModules />}
+            />
+
+            {/* Individual Topic Learning Page */}
+            <Route
+              path="/subject/:subjectId/module/:moduleIndex/topic/:topicIndex"
+              element={<TopicLearningPage />}
+            />
+
           </Route>
 
           {/* Unknown Routes */}
@@ -44,8 +64,6 @@ function App() {
             path="*"
             element={<Navigate to="/" replace />}
           />
-          <Route path="/subjects/:semesterId" element={<SubjectList />} />
-          <Route path="/subject/:subjectId" element={<SubjectModules />} />
 
         </Routes>
       </AuthProvider>

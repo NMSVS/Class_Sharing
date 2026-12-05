@@ -146,11 +146,18 @@
 }
 
 .topic-row {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 0;
-  color: #334155;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 13px 15px;
+  border-radius: 8px;
+  transition: background 0.2s ease;
 }
 
 .topic-row svg {
@@ -204,3 +211,18 @@
     padding-left: 20px;
   }
 }
+
+.topic-row:hover {
+  background: #eeedff;
+  color: #6258d9;
+}
+
+.topic-row span:nth-child(2) {
+  flex: 1;
+}
+
+.topic-open-arrow {
+  font-size: 18px;
+  font-weight: 700;
+}
+
