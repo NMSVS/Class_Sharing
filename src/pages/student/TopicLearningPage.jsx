@@ -13,7 +13,7 @@ import {
 
 import subjects from "../../data/subjects";
 import subjectSyllabus from "../../data/subjectSyllabus";
-import topicContent from "../../data/topicContent";
+import topicContent, { moduleNotes } from "../../data/topicContent";
 
 import "../../styles/TopicLearningPage.css";
 
@@ -21,12 +21,8 @@ function TopicLearningPage() {
   const { subjectId, moduleIndex, topicIndex } = useParams();
   const navigate = useNavigate();
 
-  const subject = subjects.find(
-    (item) => item.id === subjectId
-  );
-
-  const modules =
-    subjectSyllabus[subjectId]?.modules || [];
+  const subject = subjects.find((item) => item.id === subjectId);
+  const modules = subjectSyllabus[subjectId]?.modules || [];
 
   const mIndex = Number(moduleIndex);
   const tIndex = Number(topicIndex);
@@ -34,9 +30,12 @@ function TopicLearningPage() {
   const selectedModule = modules[mIndex];
   const selectedTopic = selectedModule?.topics?.[tIndex];
 
-  const content =
-    topicContent[subjectId]?.[mIndex]?.[tIndex];
+  const content = topicContent[subjectId]?.[mIndex]?.[tIndex];
 
+  // Module-wise PDF notes
+  const notes = moduleNotes[subjectId]?.[mIndex] || [];
+
+  // All topics for Previous / Next navigation
   const allTopics = modules.flatMap((module, mi) =>
     (module.topics || []).map((topic, ti) => ({
       topic,
@@ -52,9 +51,7 @@ function TopicLearningPage() {
   );
 
   const previousTopic =
-    currentPosition > 0
-      ? allTopics[currentPosition - 1]
-      : null;
+    currentPosition > 0 ? allTopics[currentPosition - 1] : null;
 
   const nextTopic =
     currentPosition < allTopics.length - 1
@@ -62,6 +59,8 @@ function TopicLearningPage() {
       : null;
 
   const openTopic = (item) => {
+    if (!item) return;
+
     void navigate(
       `/subject/${subjectId}/module/${item.moduleIndex}/topic/${item.topicIndex}`
     );
@@ -80,7 +79,6 @@ function TopicLearningPage() {
 
   return (
     <div className="topic-page">
-
       <header className="topic-navbar">
         <div className="topic-brand">
           <BookOpen size={25} />
@@ -97,7 +95,6 @@ function TopicLearningPage() {
       </header>
 
       <main className="topic-content">
-
         <div className="topic-breadcrumb">
           {subject.name} / Module {mIndex + 1} / Topic {tIndex + 1}
         </div>
@@ -112,11 +109,10 @@ function TopicLearningPage() {
           </span>
 
           <h1>{selectedTopic}</h1>
-
           <p>{selectedModule.title}</p>
         </section>
 
-        {/* Explanation */}
+        {/* Topic Explanation */}
         <section className="topic-section">
           <div className="topic-section-heading">
             <BookOpen size={22} />
@@ -128,9 +124,7 @@ function TopicLearningPage() {
               {content.explanation}
             </div>
           ) : (
-            <p>
-              Explanation for this topic is being prepared.
-            </p>
+            <p>Explanation for this topic is being prepared.</p>
           )}
         </section>
 
@@ -143,7 +137,7 @@ function TopicLearningPage() {
 
           {content?.importantPoints?.length > 0 ? (
             <ul className="topic-points">
-              {content.importantPoints.map((point, index) => (
+              {content.importantPoints.map((point) => (
                 <li key={point}>{point}</li>
               ))}
             </ul>
@@ -170,29 +164,29 @@ function TopicLearningPage() {
           )}
         </section>
 
-        {/* Study Notes */}
+        {/* Module-wise Study Notes */}
         <section className="topic-section">
           <div className="topic-section-heading">
             <FileText size={22} />
-            <h2>Study Notes</h2>
+            <h2>Module {mIndex + 1} Study Notes</h2>
           </div>
 
-          {content?.notes?.length > 0 ? (
+          {notes.length > 0 ? (
             <div className="topic-notes">
-              {content.notes.map((note) => (
-                <div className="topic-note-item" key={`${note.url}-${note.title}`}>
+              {notes.map((note) => (
+                <div className="topic-note-item" key={note.url || note.title}>
                   <FileText size={20} />
                   <span>{note.title}</span>
 
-                  <a href={note.url} download>
+                  <a href={note.url} target="_blank" rel="noreferrer">
                     <Download size={18} />
-                    Download
+                    View PDF
                   </a>
                 </div>
               ))}
             </div>
           ) : (
-            <p>PDF notes and study materials will be added here.</p>
+            <p>Module study notes will be available here.</p>
           )}
         </section>
 
@@ -220,7 +214,6 @@ function TopicLearningPage() {
             <ChevronRight size={18} />
           </button>
         </div>
-
       </main>
     </div>
   );
