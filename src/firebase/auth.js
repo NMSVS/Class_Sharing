@@ -1,47 +1,74 @@
+const API_URL = "http://localhost:5000/api/auth";
 
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  updateProfile,
-  signOut
-} from "firebase/auth";
-
-import { auth, googleProvider } from "./firebase";
-
-// Signup with email and password
 export const signupUser = async (name, email, password) => {
-  const result = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
-
-  await updateProfile(result.user, {
-    displayName: name
+  const response = await fetch(`${API_URL}/signup`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name, email, password })
   });
 
-  return result.user;
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Signup failed");
+  }
+
+  localStorage.setItem("classsharing_token", data.token);
+  localStorage.setItem("classsharing_user", JSON.stringify(data.user));
+
+  return data.user;
 };
 
-// Login with email and password
 export const loginUser = async (email, password) => {
-  const result = await signInWithEmailAndPassword(
-    auth,
-    email,
-    password
+  const response = await fetch(`${API_URL}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Login failed");
+  }
+
+  localStorage.setItem("classsharing_token", data.token);
+  localStorage.setItem("classsharing_user", JSON.stringify(data.user));
+
+  return data.user;
+};
+
+export const logoutUser = async () => {
+  localStorage.removeItem("classsharing_token");
+  localStorage.removeItem("classsharing_user");
+};
+
+export const getCurrentUser = async () => {
+  const token = localStorage.getItem("classsharing_token");
+
+  if (!token) return null;
+
+  const response = await fetch(`${API_URL}/me`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  if (!response.ok) {
+    await logoutUser();
+    return null;
+  }
+
+  const data = await response.json();
+
+  localStorage.setItem(
+    "classsharing_user",
+    JSON.stringify(data.user)
   );
 
-  return result.user;
-};
-
-// Login or signup with Google
-export const googleLogin = async () => {
-  const result = await signInWithPopup(auth, googleProvider);
-  return result.user;
-};
-
-// Logout
-export const logoutUser = async () => {
-  await signOut(auth);
+  return data.user;
 };
