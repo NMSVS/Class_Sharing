@@ -1,90 +1,50 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  BookOpen,
-  User,
-  Mail,
-  Lock,
-  Eye,
-  EyeOff
-} from "lucide-react";
+import { Eye, EyeOff, User, Mail, Lock } from "lucide-react";
 
 import Navbar from "../../components/Navbar";
-import { signupUser, googleLogin } from "../../firebase/auth";
+import { signupUser } from "../../firebase/auth";
+import { useAuth } from "../../context/AuthContext";
 import "../../styles/Signup.css";
 
 function Signup() {
   const navigate = useNavigate();
+  const { setCurrentUser } = useAuth();
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    password: "",
-    confirmPassword: ""
-  });
-
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  // Email and password signup
   const handleSignup = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (formData.password.length < 6) {
-      alert("Password must contain at least 6 characters.");
+    if (password.length < 6) {
+      setError("Password must contain at least 6 characters.");
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
       return;
     }
 
     try {
       setLoading(true);
 
-      await signupUser(
-        formData.fullName,
-        formData.email,
-        formData.password
-      );
+      const user = await signupUser(fullName, email, password);
 
-      alert("Account created successfully!");
-      await navigate("/explore");
-
-    } catch (error) {
-      console.error("Signup error:", error);
-      alert(error.message);
-
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Google signup
-  const handleGoogleSignup = async () => {
-    try {
-      setLoading(true);
-
-      await googleLogin();
-
-      alert("Google sign-in successful!");
-      await navigate("/explore");
-
-    } catch (error) {
-      console.error("Google signup error:", error);
-      alert(error.message);
-
+      setCurrentUser(user);
+      navigate("/explore");
+    } catch (err) {
+      setError(err.message || "Signup failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -95,144 +55,119 @@ function Signup() {
       <Navbar />
 
       <main className="signup-page">
-        <section className="signup-card">
+        <div className="signup-card">
+          <div className="signup-heading">
+            <div className="signup-icon">
+              <User size={28} />
+            </div>
 
-          <div className="signup-logo">
-            <BookOpen size={30} />
+            <h1>Create Account</h1>
+            <p>Join ClassSharing and start learning smarter.</p>
           </div>
 
-          <h1>Create Your Account</h1>
+          <form onSubmit={handleSignup} className="signup-form">
 
-          <p className="signup-subtitle">
-            Join ClassSharing and start learning better together.
-          </p>
-
-          <form onSubmit={handleSignup}>
-
-            {/* Full Name */}
-            <div className="signup-input">
-              <User size={19} />
-
-              <input
-                type="text"
-                name="fullName"
-                placeholder="Full Name"
-                value={formData.fullName}
-                onChange={handleChange}
-                required
-              />
+            <div className="signup-input-group">
+              <label>Full Name</label>
+              <div className="signup-input-wrapper">
+                <User size={19} />
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
-            {/* Email */}
-            <div className="signup-input">
-              <Mail size={19} />
-
-              <input
-                type="email"
-                name="email"
-                placeholder="Email Address"
-                value={formData.email}
-                onChange={handleChange}
-                required
-              />
+            <div className="signup-input-group">
+              <label>Email Address</label>
+              <div className="signup-input-wrapper">
+                <Mail size={19} />
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
             </div>
 
-            {/* Password */}
-            <div className="signup-input">
-              <Lock size={19} />
+            <div className="signup-input-group">
+              <label>Password</label>
+              <div className="signup-input-wrapper">
+                <Lock size={19} />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Create a password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
 
-              <input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Password"
-                value={formData.password}
-                onChange={handleChange}
-                minLength={6}
-                required
-              />
-
-              <button
-                type="button"
-                className="signup-password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
-              </button>
+                <button
+                  type="button"
+                  className="signup-eye-button"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
             </div>
 
-            {/* Confirm Password */}
-            <div className="signup-input">
-              <Lock size={19} />
+            <div className="signup-input-group">
+              <label>Confirm Password</label>
+              <div className="signup-input-wrapper">
+                <Lock size={19} />
+                <input
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
 
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                placeholder="Confirm Password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                required
-              />
-
-              <button
-                type="button"
-                className="signup-password-toggle"
-                onClick={() =>
-                  setShowConfirmPassword(!showConfirmPassword)
-                }
-              >
-                {showConfirmPassword ? (
-                  <EyeOff size={19} />
-                ) : (
-                  <Eye size={19} />
-                )}
-              </button>
+                <button
+                  type="button"
+                  className="signup-eye-button"
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={19} />
+                  ) : (
+                    <Eye size={19} />
+                  )}
+                </button>
+              </div>
             </div>
 
-            {/* Create Account */}
+            {error && <p className="signup-error">{error}</p>}
+
             <button
               type="submit"
-              className="signup-submit"
+              className="signup-submit-button"
               disabled={loading}
             >
-              {loading ? "Please wait..." : "Create Account"}
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
-
           </form>
 
-          {/* OR Divider */}
-          <div className="signup-divider">
-            <span>OR</span>
-          </div>
-
-          {/* Google Signup */}
-          <button
-            type="button"
-            className="signup-google-btn"
-            onClick={handleGoogleSignup}
-            disabled={loading}
-          >
-            <img
-              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-              alt="Google"
-            />
-            <span>Continue with Google</span>
-          </button>
-
-          {/* Login Link */}
-          <p className="signup-login-text">
-            Already have an account?{" "}
-            <Link to="/login">Login</Link>
+          <p className="signup-login-link">
+            Already have an account? <Link to="/login">Login</Link>
           </p>
+        </div>
 
-          <div className="signup-footer">
-            Learn Better. Share Smarter.
-          </div>
-
-        </section>
+        <div className="signup-side-content">
+          <h2>Learn Better. Share Smarter.</h2>
+          <p>
+            Access your subjects, explore learning materials,
+            and save your personal notes in one place.
+          </p>
+        </div>
       </main>
     </>
   );

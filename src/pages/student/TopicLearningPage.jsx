@@ -1,5 +1,7 @@
 
 import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+
 import {
   BookOpen,
   ArrowLeft,
@@ -9,17 +11,29 @@ import {
   GraduationCap,
   NotebookPen,
   Download,
+  Save
 } from "lucide-react";
 
 import subjects from "../../data/subjects";
 import subjectSyllabus from "../../data/subjectSyllabus";
 import topicContent, { moduleNotes } from "../../data/topicContent";
 
+import {
+  getTopicNotes,
+  saveTopicNotes
+} from "../../services/notes";
+
 import "../../styles/TopicLearningPage.css";
 
 function TopicLearningPage() {
   const { subjectId, moduleIndex, topicIndex } = useParams();
   const navigate = useNavigate();
+
+  const [personalNotes, setPersonalNotes] = useState("");
+  const [notesLoading, setNotesLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [notesMessage, setNotesMessage] = useState("");
+  const [notesError, setNotesError] = useState("");
 
   const subject = subjects.find((item) => item.id === subjectId);
   const modules = subjectSyllabus[subjectId]?.modules || [];
@@ -34,6 +48,70 @@ function TopicLearningPage() {
 
   // Module-wise PDF notes
   const notes = moduleNotes[subjectId]?.[mIndex] || [];
+
+  // Load personal notes from MySQL
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadNotes = async () => {
+      setNotesLoading(true);
+      setPersonalNotes("");
+      setNotesMessage("");
+      setNotesError("");
+
+      try {
+        const savedNotes = await getTopicNotes(
+          subjectId,
+          mIndex,
+          tIndex
+        );
+
+        if (!cancelled) {
+          setPersonalNotes(savedNotes);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setNotesError(error.message || "Unable to load notes.");
+        }
+      } finally {
+        if (!cancelled) {
+          setNotesLoading(false);
+        }
+      }
+    };
+
+    if (subject && selectedModule && selectedTopic) {
+      loadNotes();
+    } else {
+      setNotesLoading(false);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [subjectId, mIndex, tIndex, subject, selectedModule, selectedTopic]);
+
+  // Save personal notes to MySQL
+  const handleSaveNotes = async () => {
+    setSaving(true);
+    setNotesMessage("");
+    setNotesError("");
+
+    try {
+      await saveTopicNotes(
+        subjectId,
+        mIndex,
+        tIndex,
+        personalNotes
+      );
+
+      setNotesMessage("Your notes were saved successfully!");
+    } catch (error) {
+      setNotesError(error.message || "Unable to save notes.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // All topics for Previous / Next navigation
   const allTopics = modules.flatMap((module, mi) =>
@@ -61,7 +139,7 @@ function TopicLearningPage() {
   const openTopic = (item) => {
     if (!item) return;
 
-    void navigate(
+    navigate(
       `/subject/${subjectId}/module/${item.moduleIndex}/topic/${item.topicIndex}`
     );
   };
@@ -187,6 +265,51 @@ function TopicLearningPage() {
             </div>
           ) : (
             <p>Module study notes will be available here.</p>
+          )}
+        </section>
+
+        {/* Personal Notes - MySQL */}
+        <section className="topic-section">
+          <div className="topic-section-heading">
+            <NotebookPen size={22} />
+            <h2>My Personal Notes</h2>
+          </div>
+
+          <p>Write and save your own notes for this topic.</p>
+
+          {notesLoading ? (
+            <p>Loading your notes...</p>
+          ) : (
+            <>
+              <textarea
+                className="personal-notes-textarea"
+                value={personalNotes}
+                onChange={(e) => {
+                  setPersonalNotes(e.target.value);
+                  setNotesMessage("");
+                  setNotesError("");
+                }}
+                placeholder="Write your personal notes here..."
+                rows={8}
+              />
+
+              <button
+                className="topic-nav-button"
+                onClick={handleSaveNotes}
+                disabled={saving}
+              >
+                <Save size={18} />
+                {saving ? "Saving..." : "Save Notes"}
+              </button>
+
+              {notesMessage && (
+                <p role="status">{notesMessage}</p>
+              )}
+
+              {notesError && (
+                <p role="alert">{notesError}</p>
+              )}
+            </>
           )}
         </section>
 
