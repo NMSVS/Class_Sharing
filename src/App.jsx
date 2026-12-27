@@ -16,6 +16,10 @@ import SemesterSelection from "./pages/student/SemesterSelection";
 import SubjectList from "./pages/student/SubjectList";
 import SubjectModules from "./pages/student/SubjectModules";
 import TopicLearningPage from "./pages/student/TopicLearningPage";
+import Profile from "./pages/student/Profile";
+
+// Admin Pages
+import AdminDashboard from "./pages/Admin/AdminDashboard";
 
 function App() {
   return (
@@ -28,18 +32,13 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
 
-          {/* Protected Student Routes */}
+          {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
 
-            <Route
-              path="/dashboard"
-              element={<StudentDashboard />}
-            />
-
-            <Route
-              path="/explore"
-              element={<SemesterSelection />}
-            />
+            {/* Student Routes */}
+            <Route path="/dashboard" element={<StudentDashboard />} />
+            <Route path="/explore" element={<SemesterSelection />} />
+            <Route path="/profile" element={<Profile />} />
 
             <Route
               path="/subjects/:semesterId"
@@ -51,10 +50,15 @@ function App() {
               element={<SubjectModules />}
             />
 
-            {/* Individual Topic Learning Page */}
             <Route
               path="/subject/:subjectId/module/:moduleIndex/topic/:topicIndex"
               element={<TopicLearningPage />}
+            />
+
+            {/* Admin Route */}
+            <Route
+              path="/admin"
+              element={<AdminDashboard />}
             />
 
           </Route>
