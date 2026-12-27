@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api/auth";
+const API_URL = "https://class-sharing-1.onrender.com/api/auth";
 
 export const signupUser = async (name, email, password) => {
   const response = await fetch(`${API_URL}/signup`, {

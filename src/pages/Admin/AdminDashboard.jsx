@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import "../../styles/AdminDashboard.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://class-sharing-1.onrender.com/api";
 
 function AdminDashboard() {
   const [notes, setNotes] = useState([]);

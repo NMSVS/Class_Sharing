@@ -29,7 +29,7 @@ import {
 
 import "../../styles/TopicLearningPage.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://class-sharing-1.onrender.com/api";
 
 const getToken = () =>
   localStorage.getItem("classsharing_token");
