@@ -17,7 +17,7 @@ import subjectSyllabus from "../../src/data/subjectSyllabus.js";
 const envPath = fileURLToPath(new URL("../.env", import.meta.url));
 const envResult = dotenv.config({ path: envPath, override: true });
 
-iif (envResult.error && envResult.error.code !== "ENOENT") {
+if (envResult.error && envResult.error.code !== "ENOENT") {
   throw envResult.error;
 }
 
